@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIKE OBBY – Login</title>
+<style>
+  :root{ --blau:#2ea6ff; --gelb:#ffcc33; --gruen:#3ddc5a; --dunkel:#1b2a41; }
+  *{box-sizing:border-box;}
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:'Segoe UI',system-ui,Arial,sans-serif;
+    background:linear-gradient(160deg,#8fd3ff,#bfe8ff);}
+  .karte{background:#fff;border-radius:24px;padding:30px;width:340px;
+    border:5px solid var(--dunkel);box-shadow:0 12px 0 rgba(0,0,0,.2);}
+  h1{text-align:center;color:var(--blau);font-size:30px;margin:0 0 6px;}
+  h1 span{color:var(--gelb);}
+  .tabs{display:flex;gap:8px;margin:16px 0;}
+  .tab{flex:1;padding:10px;text-align:center;border-radius:12px;font-weight:800;
+    cursor:pointer;background:#eef3f9;color:#456;}
+  .tab.aktiv{background:var(--blau);color:#fff;}
+  label{display:block;font-weight:700;color:var(--dunkel);margin:12px 0 4px;font-size:14px;}
+  input{width:100%;padding:10px 12px;border-radius:10px;border:2px solid #cfdae8;font-size:15px;}
+  input:focus{outline:none;border-color:var(--blau);}
+  button.senden{width:100%;margin-top:18px;padding:12px;border:none;border-radius:14px;
+    background:var(--gruen);color:#fff;font-weight:900;font-size:16px;cursor:pointer;
+    box-shadow:0 5px 0 #1e9c3c;}
+  button.senden:active{transform:translateY(4px);box-shadow:0 1px 0 #1e9c3c;}
+  #meldung{margin-top:12px;font-weight:700;font-size:14px;text-align:center;min-height:18px;}
+  #meldung.fehler{color:#e23b3b;}
+  #meldung.ok{color:#2ecc4e;}
+</style>
+</head>
+<body>
+  <div class="karte">
+    <h1>BIKE <span>OBBY</span> 🚲</h1>
+    <div class="tabs">
+      <div class="tab aktiv" data-tab="login">Login</div>
+      <div class="tab" data-tab="register">Registrieren</div>
+    </div>
+
+    <label>Username</label>
+    <input id="username" type="text" placeholder="z.B. bike_fahrer" autocomplete="username">
+
+    <label>Passwort</label>
+    <input id="password" type="password" placeholder="mind. 6 Zeichen" autocomplete="current-password">
+
+    <button class="senden" id="senden">Einloggen</button>
+    <div id="meldung"></div>
+  </div>
+
+<script>
+const API = '/api/auth';
+let modus = 'login';
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aktiv'));
+    tab.classList.add('aktiv');
+    modus = tab.dataset.tab;
+    document.getElementById('senden').textContent = modus==='login' ? 'Einloggen' : 'Registrieren';
+    document.getElementById('meldung').textContent = '';
+  };
+});
+
+document.getElementById('senden').onclick = async ()=>{
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const meldung = document.getElementById('meldung');
+  meldung.className = ''; meldung.textContent = 'Bitte warten...';
+
+  try{
+    const res = await fetch(`${API}/${modus}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = await res.json();
+
+    if (!res.ok) {
+      meldung.className = 'fehler';
+      meldung.textContent = data.fehler || 'Etwas ist schiefgelaufen.';
+      return;
+    }
+
+    // Token + User lokal speichern
+    localStorage.setItem('bikeObbyToken', data.token);
+    localStorage.setItem('bikeObbyUser', JSON.stringify(data.user));
+
+    meldung.className = 'ok';
+    meldung.textContent = data.nachricht;
+    setTimeout(()=> window.location.href = '/', 600);
+  } catch(err){
+    meldung.className = 'fehler';
+    meldung.textContent = 'Server nicht erreichbar.';
+  }
+};
+</script>
+</body>
+</html>

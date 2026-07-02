@@ -1,0 +1,15 @@
+# --- MongoDB ---
+# Lokal: mongodb://127.0.0.1:27017/bike-obby
+# Atlas: mongodb+srv://<user>:<passwort>@<cluster>.mongodb.net/bike-obby
+MONGODB_URI=mongodb://127.0.0.1:27017/bike-obby
+
+# --- Server ---
+PORT=3000
+
+# --- Auth ---
+# Geheimer Schlüssel zum Signieren der Login-Tokens - unbedingt ändern!
+JWT_SECRET=bitte-durch-einen-langen-zufaelligen-string-ersetzen
+JWT_EXPIRES_IN=7d
+
+# Anzahl der bcrypt-Runden fürs Passwort-Hashing
+BCRYPT_ROUNDS=12
